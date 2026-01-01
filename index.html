@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toán Học Hơi Lầy 😈</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{
+  margin:0;
+  background:#0f1220;
+  color:#fff;
+  text-align:center;
+  overflow-x:hidden;
+}
+
+.bg-number{
+  position:fixed;
+  font-size:24px;
+  opacity:.1;
+  animation:float 20s linear infinite;
+}
+@keyframes float{
+  from{transform:translateY(110vh)}
+  to{transform:translateY(-10vh)}
+}
+
+.container{
+  max-width:520px;
+  margin:auto;
+  padding:20px;
+}
+
+h1{margin-bottom:5px}
+.score{margin-bottom:15px;font-size:18px}
+
+.quiz-box{
+  background:#1c203a;
+  padding:20px;
+  border-radius:16px;
+  box-shadow:0 0 20px rgba(0,0,0,.4);
+}
+
+.question{
+  font-size:20px;
+  margin-bottom:15px;
+}
+
+.answers button{
+  width:100%;
+  margin:6px 0;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:#2f3570;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+}
+.answers button:hover{
+  background:#444b9a;
+}
+
+#meme-box{
+  margin-top:15px;
+}
+#meme-box img{
+  max-width:90vw;
+  max-height:60vh;
+  object-fit:contain;
+  border-radius:16px;
+  box-shadow:0 0 25px rgba(0,0,0,.6);
+}
+
+#meme-text{
+  margin-top:10px;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#rank-box{
+  margin-top:20px;
+  background:#1c203a;
+  padding:15px;
+  border-radius:16px;
+}
+
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<script>
+for(let i=0;i<30;i++){
+  let s=document.createElement("div");
+  s.className="bg-number";
+  s.innerText=Math.floor(Math.random()*10);
+  s.style.left=Math.random()*100+"vw";
+  s.style.animationDuration=(10+Math.random()*20)+"s";
+  document.body.appendChild(s);
+}
+</script>
+
+<div class="container">
+<h1>Toán Học Hơi Lầy 🤡</h1>
+<div class="score">Điểm: <span id="score">0</span></div>
+
+<div class="quiz-box">
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+</div>
+
+<div id="meme-box" class="hidden">
+  <img id="meme-img">
+  <div id="meme-text"></div>
+</div>
+
+<div id="rank-box" class="hidden">
+  <h2 id="rank-title"></h2>
+  <p id="rank-desc" style="opacity:.8"></p>
+</div>
+
+<audio id="correctSound" src="correct.mp3"></audio>
+<audio id="wrongSound" src="wrong.mp3"></audio>
+</div>
+
+<script>
+const questions=[
+{q:"2 + 2 = ?",a:["3","4","5","Toán khó quá"],c:1},
+{q:"√16 bằng bao nhiêu?",a:["2","4","8","Căn bậc 3"],c:1},
+{q:"Hàm bậc nhất có dạng?",a:["ax²+bx+c","ax+b","1/x","Khỏi học"],c:1},
+{q:"Tam giác có mấy cạnh?",a:["2","3","4","Hình tròn"],c:1},
+{q:"π xấp xỉ?",a:["2.14","3.14","4.13","Tuỳ tâm trạng"],c:1},
+{q:"5² = ?",a:["10","20","25","50"],c:2},
+{q:"Góc vuông là?",a:["45°","90°","60°","Góc gắt"],c:1},
+{q:"1km = ?",a:["100m","1000m","10m","1 mét khổng lồ"],c:1},
+{q:"Hình tròn có bao nhiêu tâm?",a:["0","1","2","Tuỳ vẽ"],c:1},
+{q:"0 chia cho 5 = ?",a:["0","5","∞","Toán khó"],c:0}
+];
+
+const memes=[
+"meme1.jpg","meme2.jpg","meme3.jpg","meme4.jpg","meme5.jpg",
+"meme6.jpg","meme7.jpg","meme8.jpg","meme9.jpg","meme10.jpg",
+"meme11.jpg","meme12.jpg","meme13.jpg","meme14.jpg","meme15.jpg"
+];
+
+/* CÂU NÓI LẦY */
+const correctTexts=[
+"Chuẩn bài luôn 😎",
+"Não bật chế độ học tập 🧠",
+"Toán gọi, bạn nghe 📞",
+"Làm như này thầy cô cười đó 😏",
+"Quá đơn giản!",
+"Chuẩn không cần chỉnh 👍"
+];
+
+const wrongTexts=[
+"Não hơi lag rồi 😵",
+"Sai nhẹ thôi, không sao 😅",
+"Toán buồn đó 😢",
+"Não đi du lịch à 🤯",
+"Thử lại cho tỉnh nè 😴",
+"Lệch xíu nữa là trúng rồi 😬"
+];
+
+let index=0,score=0;
+
+const question=document.getElementById("question");
+const answers=document.getElementById("answers");
+const memeBox=document.getElementById("meme-box");
+const memeImg=document.getElementById("meme-img");
+const memeText=document.getElementById("meme-text");
+const scoreSpan=document.getElementById("score");
+const rankBox=document.getElementById("rank-box");
+const rankTitle=document.getElementById("rank-title");
+const rankDesc=document.getElementById("rank-desc");
+const correctSound=document.getElementById("correctSound");
+const wrongSound=document.getElementById("wrongSound");
+
+function loadQuestion(){
+  memeBox.classList.add("hidden");
+  const q=questions[index];
+  question.innerText=q.q;
+  answers.innerHTML="";
+  q.a.forEach((t,i)=>{
+    let b=document.createElement("button");
+    b.innerText=t;
+    b.onclick=()=>check(i);
+    answers.appendChild(b);
+  });
+}
+
+function random(arr){
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function check(i){
+  const q=questions[index];
+  memeBox.classList.remove("hidden");
+  memeImg.src=memes[Math.floor(Math.random()*memes.length)];
+
+  if(i===q.c){
+    score+=10;
+    memeText.innerText=random(correctTexts);
+    correctSound.play();
+  }else{
+    memeText.innerText=random(wrongTexts);
+    wrongSound.play();
+  }
+
+  scoreSpan.innerText=score;
+  index++;
+
+  if(index<questions.length){
+    setTimeout(loadQuestion,1600);
+  }else{
+    setTimeout(showRank,1600);
+  }
+}
+
+function showRank(){
+  question.innerText="🏁 Kết thúc quiz!";
+  answers.innerHTML="";
+  rankBox.classList.remove("hidden");
+
+  let title="",desc="";
+  if(score<=20){
+    title="🪨 NÃO ĐÁ";
+    desc="Học cho vui là chính 😴";
+  }else if(score<=50){
+    title="🐣 NÃO MẦM";
+    desc="Có cố gắng nha 🌱";
+  }else if(score<=80){
+    title="🧠 NÃO ỔN ÁP";
+    desc="Học ổn áp đó 👌";
+  }else if(score<=100){
+    title="🔥 NÃO CHÁY";
+    desc="Phản xạ nhanh ghê 💥";
+  }else{
+    title="👑 NÃO THIÊN TÀI";
+    desc="Thầy cô cũng phải nể 😎";
+  }
+
+  rankTitle.innerText=title;
+  rankDesc.innerText=desc;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
